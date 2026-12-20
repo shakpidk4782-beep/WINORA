@@ -29,7 +29,6 @@ def send_event(event_type, **data):
         **data
     })
 
-
 def start_tiktok(username):
     global client
 
@@ -42,32 +41,30 @@ def start_tiktok(username):
     @client.on(DisconnectEvent)
     async def on_disconnect(event):
         send_event("disconnected")
-@client.on(FollowEvent)
+
+    @client.on(FollowEvent)
     async def on_follow(event):
         print("WINORA FOLLOW:", event.user.nickname)
         send_event("follow", user=event.user.nickname)
+
+    @client.on(ShareEvent)
+    async def on_share(event):
+        send_event("share", user=event.user.nickname)
+
     @client.on(LikeEvent)
     async def on_like(event):
-        send_event(
-            "like",
-            user=event.user.nickname,
-            count=getattr(event, "count", 1)
-        )
+        send_event("like", user=event.user.nickname,
+                   count=getattr(event, "count", 1))
 
     @client.on(GiftEvent)
     async def on_gift(event):
-        send_event(
-            "gift",
-            user=event.user.nickname,
-            gift=event.gift.name
-        )
+        send_event("gift", user=event.user.nickname,
+                   gift=event.gift.name)
 
     try:
         client.run()
     except Exception as error:
         send_event("error", message=str(error))
-
-
 @app.route("/api/connect", methods=["POST"])
 def connect():
     global client_thread
