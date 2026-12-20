@@ -234,14 +234,29 @@ async function connectWinoraLive() {
 
     if (winoraStream) winoraStream.close();
     winoraStream = new EventSource("/api/stream");
+winoraStream.onmessage = (event) => {
+  const liveEvent = JSON.parse(event.data);
+  console.log("WINORA LIVE:", liveEvent);
 
-    winoraStream.onmessage = (event) => {
-      const liveEvent = JSON.parse(event.data);
-      console.log("WINORA LIVE:", liveEvent);
-      if (liveEvent.type === "follow") {
-        alert("עוקב חדש: " + liveEvent.user);
-      }
-    };
+  const status = document.getElementById("tiktokStatus");
+
+  if (liveEvent.type === "connected") {
+    if (status) status.textContent = "🟢 מחובר לטיקטוק LIVE!";
+  }
+
+  if (liveEvent.type === "disconnected") {
+    if (status) status.textContent = "🔴 נותק מטיקטוק";
+  }
+
+  if (liveEvent.type === "error") {
+    if (status) status.textContent = "🔴 שגיאה: " + liveEvent.message;
+  }
+
+  if (liveEvent.type === "follow") {
+    if (status) status.textContent = "🟢 עוקב חדש: " + liveEvent.user;
+    console.log("עוקב חדש:", liveEvent.user);
+  }
+};
 
     alert("נשלחה בקשת התחברות לשרת WINORA");
   } catch (error) {
