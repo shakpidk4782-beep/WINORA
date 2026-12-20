@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WINORA</title>
+<style>
+*{box-sizing:border-box}
+:root{--machine-color:#e94b69;--glow:#ff7895}
+body{margin:0;background:#080d1d;color:white;font-family:Arial,sans-serif}
+header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;background:#101a32;border-bottom:1px solid #263858}
+.logo{font-size:30px;font-weight:900;letter-spacing:3px;color:var(--machine-color);text-shadow:0 0 15px var(--glow)}
+button{border:0;border-radius:10px;padding:12px 19px;background:#263b61;color:white;font-weight:bold;cursor:pointer;margin:4px}
+button.active,.primary{background:#ef3948}
+button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1150px;margin:auto;padding:20px}
+.page{display:none}.page.active{display:block}
+.machine-wrap{background:radial-gradient(ellipse at center,#263e69,#10182d 75%);border-radius:22px;padding:25px 10px;overflow:hidden;min-height:570px;display:flex;align-items:center;justify-content:center}
+.machine-stage{width:390px;height:490px;position:relative;transform:scale(var(--machine-scale,1))}
+.machine{position:absolute;inset:0;filter:drop-shadow(18px 22px 17px #0008);transform:rotateY(-10deg)}
+.roof{position:absolute;top:15px;left:30px;width:330px;height:62px;background:linear-gradient(180deg,color-mix(in srgb,var(--machine-color),white 48%),color-mix(in srgb,var(--machine-color),white 18%) 22%,var(--machine-color) 76%,color-mix(in srgb,var(--machine-color),black 42%));border:4px solid color-mix(in srgb,var(--machine-color),white 60%);border-radius:20px 20px 13px 13px;box-shadow:inset 0 4px 5px #fff9,0 7px 0 color-mix(in srgb,var(--machine-color),black 35%),0 0 22px var(--glow);z-index:4}
+.jackpot{position:absolute;top:27px;left:105px;width:180px;height:37px;background:linear-gradient(#17233c,#050a15);border:2px solid #c6e9ff;border-radius:8px;z-index:6;display:flex;align-items:center;justify-content:center;color:#ffe58b;font-size:16px;font-weight:900;letter-spacing:2px;text-shadow:0 0 9px #ffcf55;box-shadow:inset 0 0 12px #4a8ebc,0 0 12px #8be5ff}
+.chamber{position:absolute;top:69px;left:42px;width:306px;height:291px;border:10px solid color-mix(in srgb,var(--machine-color),white 12%);border-bottom:0;background:linear-gradient(90deg,#ffffff25,#9fdcff12 13%,#193b7044 48%,#0d285544);border-radius:14px 14px 0 0;box-shadow:inset 10px 0 14px #ffffff26,inset -10px 0 14px #ffffff20,inset 0 0 40px #8bdfff35,0 0 0 3px color-mix(in srgb,var(--machine-color),white 35%);overflow:hidden}
+.chamber:before{content:"";position:absolute;inset:0;background:linear-gradient(112deg,#ffffff48,#ffffff12 17%,transparent 34%,transparent 68%,#ffffff18 84%,#ffffff30);pointer-events:none;z-index:20}
+.chamber:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:19;border-left:3px solid #ffd2d966;border-right:3px solid #ffd2d944}
+.side{position:absolute;top:72px;width:34px;height:290px;background:linear-gradient(90deg,color-mix(in srgb,var(--machine-color),black 42%),var(--machine-color) 22%,color-mix(in srgb,var(--machine-color),white 55%) 48%,var(--machine-color) 72%,color-mix(in srgb,var(--machine-color),black 48%));border:2px solid color-mix(in srgb,var(--machine-color),white 55%);border-radius:12px;box-shadow:inset 3px 0 5px #fff8,0 0 13px var(--glow)}
+.side.left{left:12px;transform:skewY(-2deg)}
+.side.right{right:12px;transform:skewY(2deg)}
+.bottom{position:absolute;top:355px;left:22px;width:346px;height:91px;background:linear-gradient(180deg,color-mix(in srgb,var(--machine-color),white 40%),color-mix(in srgb,var(--machine-color),white 15%) 22%,var(--machine-color) 78%,color-mix(in srgb,var(--machine-color),black 42%));border:5px solid color-mix(in srgb,var(--machine-color),white 48%);border-radius:9px 9px 23px 23px;box-shadow:inset 0 5px 7px #fff8,0 9px 0 color-mix(in srgb,var(--machine-color),black 55%),0 0 20px var(--glow)}
+.machine-name{position:absolute;top:374px;left:0;width:100%;text-align:center;font-size:27px;font-weight:900;letter-spacing:4px;color:white;text-shadow:0 0 10px var(--glow),0 4px 8px #000;z-index:5}
+.slot{position:absolute;top:433px;left:132px;width:126px;height:21px;background:linear-gradient(180deg,#10172c,#030711 55%,#202b45);border:4px solid #aabbd8;border-radius:13px;box-shadow:inset 0 3px 6px #000,0 2px 5px #0008}
+.led{position:absolute;z-index:8;pointer-events:none;border-radius:20px;box-shadow:0 0 7px var(--glow),0 0 15px var(--glow),0 0 25px var(--glow);background:var(--glow)}
+.led.top{top:82px;left:48px;width:294px;height:4px}
+.led.left{top:95px;left:38px;width:4px;height:245px}
+.led.right{top:95px;right:38px;width:4px;height:245px}
+.led.bottom{top:351px;left:35px;width:320px;height:4px}
+.machine.playing .led{animation:ledPulse .35s infinite alternate}
+@keyframes ledPulse{to{opacity:.25;filter:brightness(2)}}
+.ball{position:absolute;width:39px;height:39px;border-radius:50%;border:1px solid #ffffff80;box-shadow:inset -8px -9px 13px #0006,inset 6px 6px 11px #ffffffa8,0 5px 9px #0009,0 0 5px #ffffff33;z-index:2}
+.ball:after{content:"";position:absolute;top:6px;left:7px;width:13px;height:9px;border-radius:50%;background:#ffffffd9;filter:blur(1.4px)}
+.ball.picked-ball{z-index:15;box-shadow:inset -8px -9px 13px #0006,inset 6px 6px 11px #ffffffa8,0 0 18px #fff9,0 0 30px #fff7}
+.shell{position:absolute;top:0;width:20px;height:39px;background:inherit;filter:brightness(1.18);z-index:5;box-shadow:0 0 10px #fff8}
+.shell.left{left:0;border-radius:22px 0 0 22px}
+.shell.right{right:0;border-radius:0 22px 22px 0}
+.machine.opening .shell.left{animation:openLeft .9s forwards}
+.machine.opening .shell.right{animation:openRight .9s forwards}
+@keyframes openLeft{to{transform:translate(-35px,-20px) rotate(-55deg);opacity:0}}
+@keyframes openRight{to{transform:translate(35px,-20px) rotate(55deg);opacity:0}}
+.claw{position:absolute;top:0;left:108px;width:90px;height:190px;z-index:12;transform:translateY(0)}
+.cable{position:absolute;top:0;left:42px;width:6px;height:49px;background:linear-gradient(90deg,#475569,#f8fafc 35%,#64748b 70%,#fff);box-shadow:0 0 5px #fff9}
+.coil{position:absolute;top:35px;left:38px;width:14px;height:53px;border-left:4px solid #dce7f5;border-right:4px solid #7c8da6;border-radius:50%;background:repeating-linear-gradient(180deg,transparent 0 4px,#dbeafe 4px 6px,transparent 6px 9px)}
+.claw-top{position:absolute;top:78px;left:23px;width:44px;height:25px;border-radius:9px;background:linear-gradient(180deg,#fff,#b9c7d8 35%,#53647d 75%,#e2e8f0);border:2px solid #e8f1ff;box-shadow:inset 0 3px 4px #fff,0 5px 9px #000b}
+.claw-top:before,.claw-top:after{content:"";position:absolute;top:7px;width:5px;height:5px;border-radius:50%;background:#526176}
+.claw-top:before{left:7px}.claw-top:after{right:7px}
+.claw-svg{position:absolute;top:90px;left:0;width:90px;height:100px;overflow:visible;filter:drop-shadow(2px 4px 3px #000b)}
+.claw-svg path{fill:none;stroke:url(#metal);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.claw-svg .inner{stroke:#dce8f7;stroke-width:2.2;opacity:.9}
+.claw-svg circle{fill:url(#joint);stroke:#f8fafc;stroke-width:1.5}
+.machine.playing .claw{animation:grab 4.2s ease-in-out forwards}
+@keyframes grab{0%{transform:translateY(0)}35%{transform:translateY(112px)}45%{transform:translateY(112px)}82%,100%{transform:translateY(12px)}}
+.machine.playing .claw-svg{animation:closeClaw 4.2s ease-in-out forwards}
+@keyframes closeClaw{0%,30%{transform:scale(1)}40%,100%{transform:scale(.88)}}
+.machine.opening .claw{transform:translateY(12px)}
+.machine.opening .claw-svg{transform:scale(.88)}
+.machine.opening .picked-ball{animation:ballFlash .9s ease-out forwards}
+@keyframes ballFlash{0%{filter:brightness(1);transform:scale(1)}40%{filter:brightness(3);transform:scale(1.35)}100%{filter:brightness(1.5);transform:scale(.2);opacity:0}}
+.spark{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff5a6;box-shadow:0 0 12px 4px #ffcf43;opacity:0;z-index:18;pointer-events:none}
+.machine.opening .spark{animation:spark .9s ease-out forwards}
+.spark.s1{top:155px;left:115px}.spark.s2{top:190px;left:195px}.spark.s3{top:220px;left:140px}.spark.s4{top:170px;left:165px}.spark.s5{top:205px;left:90px}.spark.s6{top:145px;left:210px}
+@keyframes spark{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:translateY(-65px) scale(2.5)}}
+.controls,.panel{background:#14213a;border:1px solid #293e61;border-radius:18px;padding:20px;margin-top:18px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.small{color:#9db0d0;font-size:13px}
+.result{text-align:center;font-size:23px;font-weight:bold;min-height:35px;margin:15px}
+input{background:#091326;color:white;border:1px solid #3a5074;border-radius:8px;padding:10px;margin:5px;max-width:100%}
+input[type=color]{height:42px;width:65px;padding:3px}
+input[type=range]{width:180px}
+input[type=checkbox]{width:19px;height:19px;accent-color:#ef3948}
+select{background:#091326;color:white;border:1px solid #3a5074;border-radius:8px;padding:12px;margin:5px;font-weight:bold}
+.prize-row{display:flex;gap:10px;align-items:center;border-bottom:1px solid #2b3e5c;padding:8px;flex-wrap:wrap}
+.stat{display:inline-block;background:#0b1529;padding:15px 20px;border-radius:12px;margin:5px}
+#history,#liveHistory{line-height:2}
+.sound-setting,.trigger-setting{display:flex;align-items:center;gap:12px;background:#0b1529;padding:14px;border-radius:12px;margin-top:10px;flex-wrap:wrap}
+.trigger-setting input[type=number]{width:90px}
+.trigger-setting input[type=text]{width:150px}
+.trigger-setting .trigger-name{min-width:105px;font-weight:bold}
+.test-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.test-buttons button{font-size:13px}
+.note{background:#0b1529;border-right:3px solid #e9b94b;padding:12px;border-radius:8px;color:#c8d5eb;font-size:13px;line-height:1.6;margin-top:12px}
+#overlay{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:30}
+#overlay div{background:linear-gradient(145deg,#172849,#263c65);border:2px solid #ffcf55;border-radius:22px;padding:35px;text-align:center;box-shadow:0 0 50px #ffcf5577;animation:pop .45s ease-out}
+#overlay h2{color:#ffe17b;font-size:34px;margin:0}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@media(max-width:520px){.machine-wrap{min-height:520px;padding:12px 0}.machine-stage{transform:scale(calc(var(--machine-scale,1)*.88))}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">WINORA</div>
+<nav>
+<button class="active" data-page="live">עמוד הלייב</button>
+<button data-page="settings">הגדרות</button>
+</nav>
+</header>
+<main>
+<section id="live" class="page active">
+<h2>מכונת הפרסים</h2>
+<p class="small">WINORA • מכונת הפרסים שלך</p>
+<div class="machine-wrap">
+<div class="machine-stage" id="machineStage">
+<div class="machine" id="machine">
+<div class="roof"></div>
+<div class="jackpot" id="jackpot">WINORA • READY</div>
+<div class="side left"></div><div class="side right"></div>
+<div class="chamber" id="chamber">
+<div class="led top"></div><div class="led left"></div><div class="led right"></div><div class="led bottom"></div>
+<div class="claw" id="claw">
+<div class="cable"></div><div class="coil"></div><div class="claw-top"></div>
+<svg class="claw-svg" viewBox="0 0 100 110">
+<defs>
+<linearGradient id="metal" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#52647e"/><stop offset=".22" stop-color="#ffffff"/><stop offset=".48" stop-color="#9aabc0"/><stop offset=".72" stop-color="#f8fafc"/><stop offset="1" stop-color="#46566f"/></linearGradient>
+<radialGradient id="joint"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aebed0"/><stop offset="1" stop-color="#46566f"/></radialGradient>
+</defs>
+<path d="M43 3 L43 20 Q35 28 29 39 L13 69 Q8 82 20 91 L31 98"/><path d="M57 3 L57 20 Q65 28 71 39 L87 69 Q92 82 80 91 L69 98"/><path d="M50 18 L50 42"/>
+<path class="inner" d="M43 22 Q31 36 20 68 Q16 79 29 91"/><path class="inner" d="M57 22 Q69 36 80 68 Q84 79 71 91"/>
+<circle cx="50" cy="20" r="7"/><circle cx="29" cy="40" r="5"/><circle cx="71" cy="40" r="5"/><circle cx="20" cy="72" r="4"/><circle cx="80" cy="72" r="4"/>
+</svg></div>
+<div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div><div class="spark s4"></div><div class="spark s5"></div><div class="spark s6"></div>
+<div id="balls"></div>
+</div>
+<div class="bottom"></div><div class="machine-name">WINORA</div><div class="slot"></div>
+</div></div></div>
+<div class="controls">
+<div class="row"><button class="primary" id="spinBtn">🎰 בדיקת סיבוב</button><button id="stopBtn">⏸️ עצור מכונה</button><span class="small">סיבובים: <b id="count">0</b></span></div>
+<div class="result" id="result">מוכנים לזכייה?</div>
+<p class="small">סיבוב הדגמה. חיבור לאירועי TikTok יתווסף בנפרד.</p>
+<h3>🧪 בדיקת הפעלות</h3><p class="small">אפשר לבדוק כאן כל טריגר שהפעלת בהגדרות.</p>
+<div class="test-buttons"><button onclick="testTrigger('follow')">בדיקת עוקב</button><button onclick="testTrigger('likes')">בדיקת לייקים</button><button onclick="testTrigger('shares')">בדיקת שיתופים</button><button onclick="testTrigger('gift')">בדיקת מתנה</button></div>
+</div>
+<div class="panel"><h3>🏆 היסטוריית זוכים כללית</h3><ol id="history"><li>עדיין אין זוכים</li></ol></div>
+<div class="panel"><h3>🔴 היסטוריית הלייב הנוכחי</h3><button id="newLive">התחל לייב חדש</button><ol id="liveHistory"><li>עדיין אין משתתפים</li></ol></div>
+</section>
+<section id="settings" class="page">
+<h2>הגדרות WINORA</h2>
+<div class="panel">
+<h3>🎵 חיבור ל-TikTok LIVE</h3>
+<div class="row"><input id="tiktokUsername" type="text" placeholder="@username"><button class="primary" id="connectTikTok">התחבר ללייב</button></div>
+<p id="tiktokStatus" class="small">לא מחובר</p>
+<p class="small">שמירת שם המשתמש בלבד. זיהוי עוקבים ומתנות אמיתיים דורש חיבור לשרת TikTok.</p>
+</div><div class="panel">
+<h3>🎨 עיצוב המכונה</h3>
+<div class="row"><label>צבע המכונה:</label><input type="color" id="machineColor" value="#e94b69"></div>
+<div class="row"><label>גודל המכונה:</label><input type="range" id="machineSize" min="60" max="110" value="100"><b id="sizeText">100%</b></div>
+<p class="small">הצבע החדש ישפיע על הגג, הצדדים, המסגרת, החלק התחתון והתאורה.</p>
+</div>
+<div class="panel">
+<h3>⚙️ מה מפעיל את המכונה?</h3><p class="small">בחר אילו אירועים יפעילו סיבוב, והגדר את הכמויות הרצויות.</p>
+<label class="trigger-setting"><input type="checkbox" id="followEnabled" checked><span class="trigger-name">👤 עוקב חדש</span><span class="small">כל עוקב חדש מפעיל סיבוב אחד</span></label>
+<div class="trigger-setting"><input type="checkbox" id="likesEnabled" checked><span class="trigger-name">❤️ לייקים</span><label>כמות:</label><input type="number" id="likesAmount" min="1" value="1"></div>
+<div class="trigger-setting"><input type="checkbox" id="sharesEnabled" checked><span class="trigger-name">🔁 שיתופים</span><label>כמות:</label><input type="number" id="sharesAmount" min="1" value="1"></div>
+<div class="trigger-setting"><input type="checkbox" id="giftEnabled" checked><span class="trigger-name">🌹 מתנה / תרומה</span><label>שם המתנה:</label><input type="text" id="giftName" value="Rose" placeholder="לדוגמה Rose"></div>
+<div class="note"><strong>שימו לב:</strong> כרגע אפשר להגדיר ולבדוק את הטריגרים באתר. כדי לזהות עוקבים, לייקים, שיתופים ומתנות אמיתיים בזמן LIVE, נצטרך בהמשך לחבר את WINORA לשירות שמקבל אירועים מ-TikTok.</div>
+</div>
+<div class="panel">
+<h3>🔊 צלילי המכונה</h3><label class="sound-setting"><input type="checkbox" id="soundToggle" checked><span>הפעלת צלילים בזמן פעולת המכונה</span></label><p class="small">אפשר לבטל או להפעיל את הצלילים בכל רגע.</p>
+</div>
+<div class="panel">
+<h3>🎁 הפרסים שלך</h3>
+<div class="row"><input id="prizeName" placeholder="שם הפרס"><input id="prizeWeight" type="number" min="1" value="1" placeholder="סיכוי יחסי"><select id="prizeOutcome"><option value="WINNER">WINNER</option><option value="LOSE">LOSE</option></select><button class="primary" id="addPrize">הוסף פרס</button></div>
+<p class="small">מספר גדול יותר נותן לפרס סיכוי יחסי גבוה יותר.</p><div id="prizeList">עדיין לא הוספת פרסים.</div>
+</div>
+<div class="panel">
+<h3>📊 נתונים</h3><div class="stat">סיבובים: <b id="count2">0</b></div><div class="stat">זוכים: <b id="winnerCount">0</b></div><br><button id="resetStats">איפוס היסטוריה ונתונים</button>
+</div>
+</section>
+</main>
+<div id="overlay"><div><h2 id="wonPrize"></h2></div></div>
+<script>
+let prizes=[],spins=0,winners=0,busy=false,stopped=false;
+let selectedPrize=null,selectedBall=null,lastBallColor="";
+let spinTimer=null,captureTimer=null,openingTimer=null,closeTimer=null,audioContext=null;
+let liveHistory=[];
+let generalHistory=JSON.parse(localStorage.getItem("winoraHistory")||"[]");
+const $=id=>document.getElementById(id);
+const colors=["#ff4260","#3e9dff","#ffe052","#a66aff","#36dfb2","#ff963f","#ff4b91","#47d9ff","#d4ff45","#b28aff","#ffcc4c","#39aaff","#f5a7c9","#52c9db","#ffbd65","#b9a0ff","#f28ab7","#75d8c4","#8ebaff","#78d8f1","#ff7043","#7ce0a3","#c084fc","#facc15"];
+const ballPositions=[];
+for(let row=0;row<6;row++){for(let col=0;col<8;col++){ballPositions.push({left:3+col*35+(row%2?13:0),top:158+row*21});}}
+function createBall(left,top,color){const ball=document.createElement("div");ball.className="ball";ball.style.left=left+"px";ball.style.top=top+"px";ball.style.background=color;ball.dataset.color=color;ball.dataset.left=left;ball.dataset.top=top;$("balls").appendChild(ball);return ball;}
+function fillBalls(){$("balls").innerHTML="";ballPositions.forEach(pos=>createBall(pos.left,pos.top,colors[Math.floor(Math.random()*colors.length)]));}
+fillBalls();
+function playTone(frequency,duration,type="sine",volume=.07){if(!$("soundToggle").checked)return;try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;if(!audioContext)audioContext=new AudioCtx();if(audioContext.state==="suspended")audioContext.resume();const osc=audioContext.createOscillator();const gain=audioContext.createGain();osc.type=type;osc.frequency.setValueAtTime(frequency,audioContext.currentTime);gain.gain.setValueAtTime(volume,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+duration);}catch(e){}}
+function soundDown(){playTone(420,.22,"triangle",.045);setTimeout(()=>playTone(300,.25,"triangle",.04),130);}
+function soundGrab(){playTone(760,.12,"sine",.07);setTimeout(()=>playTone(980,.2,"sine",.06),100);}
+function soundOpen(){playTone(520,.18,"sine",.06);setTimeout(()=>playTone(780,.22,"sine",.06),100);setTimeout(()=>playTone(1100,.35,"sine",.05),220);}
+document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));$(button.dataset.page).classList.add("active");button.classList.add("active");}));
+$("machineColor").addEventListener("input",e=>{const color=e.target.value;document.documentElement.style.setProperty("--machine-color",color);document.documentElement.style.setProperty("--glow",color);});
+$("machineSize").addEventListener("input",e=>{$("machineStage").style.setProperty("--machine-scale",Number(e.target.value)/100);$("sizeText").textContent=e.target.value+"%";});
+function renderPrizes(){const list=$("prizeList");list.innerHTML="";if(!prizes.length){list.textContent="עדיין לא הוספת פרסים.";return;}prizes.forEach((prize,index)=>{const row=document.createElement("div");row.className="prize-row";const name=document.createElement("b");name.textContent=prize.name;const weight=document.createElement("span");weight.textContent="סיכוי יחסי: "+prize.weight;const outcome=document.createElement("b");outcome.textContent=prize.outcome;outcome.style.color=prize.outcome==="WINNER"?"#39e68c":"#ff5364";const del=document.createElement("button");del.textContent="מחק";del.addEventListener("click",()=>{prizes.splice(index,1);renderPrizes();});row.append(name,weight,outcome,del);list.appendChild(row);});}
+$("addPrize").addEventListener("click",()=>{const name=$("prizeName").value.trim();const weight=Math.max(1,Number($("prizeWeight").value)||1);const outcome=$("prizeOutcome").value;if(!name){alert("צריך לכתוב שם לפרס");return;}prizes.push({name,weight,outcome});$("prizeName").value="";renderPrizes();});
+function choosePrize(){const total=prizes.reduce((sum,p)=>sum+p.weight,0);let random=Math.random()*total;for(const prize of prizes){random-=prize.weight;if(random<=0)return prize;}return prizes[0];}
+function chooseBall(){const balls=[...$("balls").querySelectorAll(".ball")];if(!balls.length)return null;let options=balls.filter(ball=>ball.dataset.color!==lastBallColor);if(!options.length)options=balls;const ball=options[Math.floor(Math.random()*options.length)];lastBallColor=ball.dataset.color;return ball;}function restoreSelectedBall(){if(!selectedBall)return;const ball=selectedBall;const color=ball.dataset.color;const left=Number(ball.dataset.left);const top=Number(ball.dataset.top);ball.remove();createBall(left,top,color);selectedBall=null;}
+function resetAnimation(){$("machine").classList.remove("playing","opening");restoreSelectedBall();}
+function renderHistory(){const all=$("history"),current=$("liveHistory");all.innerHTML="";current.innerHTML="";if(!generalHistory.length)all.innerHTML="<li>עדיין אין זוכים</li>";else generalHistory.forEach(item=>{const li=document.createElement("li");li.textContent=item.username+" — "+item.prize+" — "+item.date;all.appendChild(li);});if(!liveHistory.length)current.innerHTML="<li>עדיין אין משתתפים</li>";else liveHistory.forEach(item=>{const li=document.createElement("li");li.textContent=item.username+" — "+item.outcome+" — "+item.prize+" — "+item.date;current.appendChild(li);});}
+function spin(username){if(busy||stopped)return;if(!prizes.length){alert("קודם צריך להוסיף פרס בהגדרות");return;}clearTimeout(closeTimer);clearTimeout(spinTimer);clearTimeout(captureTimer);clearTimeout(openingTimer);$("overlay").style.display="none";busy=true;$("spinBtn").disabled=true;selectedPrize=choosePrize();$("result").textContent="";resetAnimation();selectedBall=chooseBall();if(!selectedBall){busy=false;$("spinBtn").disabled=false;return;}$("jackpot").textContent="GOOD LUCK!";$("machine").classList.add("playing");soundDown();captureTimer=setTimeout(()=>{if(!busy||stopped||!selectedBall)return;const ball=selectedBall;const color=ball.dataset.color;ball.classList.add("picked-ball");ball.remove();$("claw").appendChild(ball);ball.style.left="26px";ball.style.top="112px";ball.dataset.color=color;const leftShell=document.createElement("div");leftShell.className="shell left";const rightShell=document.createElement("div");rightShell.className="shell right";ball.append(leftShell,rightShell);soundGrab();},1650);spinTimer=setTimeout(()=>{if(!busy||stopped)return;$("machine").classList.remove("playing");$("machine").classList.add("opening");soundOpen();openingTimer=setTimeout(()=>{if(!busy||stopped)return;$("machine").classList.remove("opening");finishSpin(username);},950);},4200);}
+$("spinBtn").addEventListener("click",()=>spin());
+function finishSpin(username){if(!busy||stopped)return;restoreSelectedBall();spins++;const outcome=selectedPrize.outcome;if(outcome==="WINNER")winners++;$("count").textContent=spins;$("count2").textContent=spins;$("winnerCount").textContent=winners;const user=username||$("tiktokUsername").value.trim()||"משתתף";const entry={username:user,prize:selectedPrize.name,outcome,date:new Date().toLocaleString("he-IL")};liveHistory.unshift(entry);if(outcome==="WINNER"){generalHistory.unshift(entry);generalHistory=generalHistory.slice(0,200);localStorage.setItem("winoraHistory",JSON.stringify(generalHistory));}renderHistory();$("result").textContent=selectedPrize.name;$("jackpot").textContent=outcome;$("wonPrize").textContent=selectedPrize.name;$("overlay").style.display="flex";busy=false;$("spinBtn").disabled=false;closeTimer=setTimeout(()=>{$("overlay").style.display="none";$("jackpot").textContent="WINORA • READY";},3500);}
+$("stopBtn").addEventListener("click",()=>{stopped=!stopped;$("stopBtn").textContent=stopped?"▶️ המשך מכונה":"⏸️ עצור מכונה";if(stopped&&busy){clearTimeout(spinTimer);clearTimeout(captureTimer);clearTimeout(openingTimer);resetAnimation();$("overlay").style.display="none";$("jackpot").textContent="PAUSED";busy=false;$("spinBtn").disabled=false;}if(!stopped)$("jackpot").textContent="WINORA • READY";});
+function testTrigger(type){if(type==="follow"&&!$("followEnabled").checked){showTriggerMessage("הפעלת העוקב כבויה בהגדרות");return;}if(type==="likes"&&!$("likesEnabled").checked){showTriggerMessage("הפעלת הלייקים כבויה בהגדרות");return;}if(type==="shares"&&!$("sharesEnabled").checked){showTriggerMessage("הפעלת השיתופים כבויה בהגדרות");return;}if(type==="gift"&&!$("giftEnabled").checked){showTriggerMessage("הפעלת המתנה כבויה בהגדרות");return;}if(type==="gift"&&!$("giftName").value.trim()){showTriggerMessage("צריך להגדיר שם למתנה בהגדרות");return;}if(type==="likes"&&Number($("likesAmount").value)<1){showTriggerMessage("כמות הלייקים חייבת להיות לפחות 1");return;}if(type==="shares"&&Number($("sharesAmount").value)<1){showTriggerMessage("כמות השיתופים חייבת להיות לפחות 1");return;}const names={follow:"עוקב חדש",likes:"הושגה כמות הלייקים שהוגדרה",shares:"הושגה כמות השיתופים שהוגדרה",gift:"התקבלה המתנה: "+$("giftName").value.trim()};$("result").textContent=names[type]+" — המכונה הופעלה!";spin();}
+function showTriggerMessage(message){$("result").textContent=message;}
+$("tiktokUsername").value=localStorage.getItem("winoraUsername")||"";
+$("connectTikTok").addEventListener("click",()=>{const username=$("tiktokUsername").value.trim();if(!username){alert("צריך להזין שם משתמש בטיקטוק");return;}localStorage.setItem("winoraUsername",username);$("tiktokStatus").textContent="שם המשתמש "+username+" נשמר. חיבור LIVE אמיתי דורש שרת.";});
+$("newLive").addEventListener("click",()=>{if(busy){alert("צריך לסיים את הסיבוב לפני התחלת לייב חדש");return;}liveHistory=[];renderHistory();$("jackpot").textContent="WINORA • READY";});
+$("resetStats").addEventListener("click",()=>{if(!confirm("לאפס את הנתונים וההיסטוריה הכללית?"))return;spins=0;winners=0;liveHistory=[];generalHistory=[];localStorage.removeItem("winoraHistory");$("count").textContent="0";$("count2").textContent="0";$("winnerCount").textContent="0";renderHistory();$("jackpot").textContent="WINORA • READY";});
+renderPrizes();renderHistory();
+</script>
+</body>
+</html>
