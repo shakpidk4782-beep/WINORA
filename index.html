@@ -212,6 +212,42 @@ $("connectTikTok").addEventListener("click",()=>{const username=$("tiktokUsernam
 $("newLive").addEventListener("click",()=>{if(busy){alert("צריך לסיים את הסיבוב לפני התחלת לייב חדש");return;}liveHistory=[];renderHistory();$("jackpot").textContent="WINORA • READY";});
 $("resetStats").addEventListener("click",()=>{if(!confirm("לאפס את הנתונים וההיסטוריה הכללית?"))return;spins=0;winners=0;liveHistory=[];generalHistory=[];localStorage.removeItem("winoraHistory");$("count").textContent="0";$("count2").textContent="0";$("winnerCount").textContent="0";renderHistory();$("jackpot").textContent="WINORA • READY";});
 renderPrizes();renderHistory();
+  // WINORA TikTok LIVE connection
+let winoraStream = null;
+
+async function connectWinoraLive() {
+  const username = document.getElementById("tiktokUsername")?.value.trim().replace("@", "");
+  if (!username) {
+    alert("הכנס שם משתמש בטיקטוק");
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/connect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "שגיאת התחברות");
+
+    if (winoraStream) winoraStream.close();
+    winoraStream = new EventSource("/api/stream");
+
+    winoraStream.onmessage = (event) => {
+      const liveEvent = JSON.parse(event.data);
+      console.log("WINORA LIVE:", liveEvent);
+      if (liveEvent.type === "follow") {
+        alert("עוקב חדש: " + liveEvent.user);
+      }
+    };
+
+    alert("נשלחה בקשת התחברות לשרת WINORA");
+  } catch (error) {
+    alert("שגיאה: " + error.message);
+  }
+}
 </script>
 </body>
 </html>
