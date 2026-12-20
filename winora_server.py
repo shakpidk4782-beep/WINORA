@@ -12,7 +12,7 @@ import threading
 import json
 import queue
 
-app = Flask(_name_)
+app = Flask(__name__)
 events_queue = queue.Queue()
 client = None
 client_thread = None
