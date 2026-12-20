@@ -214,7 +214,7 @@ $("resetStats").addEventListener("click",()=>{if(!confirm("לאפס את הנת�
 renderPrizes();renderHistory();
   // WINORA TikTok LIVE connection
 let winoraStream = null;
-
+document.getElementById("connectTikTok").addEventListener("click", connectWinoraLive);
 async function connectWinoraLive() {
   const username = document.getElementById("tiktokUsername")?.value.trim().replace("@", "");
   if (!username) {
