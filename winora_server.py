@@ -43,10 +43,10 @@ def start_tiktok(username):
     async def on_disconnect(event):
         send_event("disconnected")
 
-    @client.on(FollowEvent)
-    async def on_follow(event):
-        send_event("follow", user=event.user.nickname)
-
+@client.on(FollowEvent)
+async def on_follow(event):
+    print("WINORA FOLLOW:", event.user.nickname)
+    send_event("follow", user=event.user.nickname)
     @client.on(ShareEvent)
     async def on_share(event):
         send_event("share", user=event.user.nickname)
